@@ -7,7 +7,10 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 env_path = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(dotenv_path=env_path)
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://postgres:postgres@localhost:5432/f1_strategy_db",
+)
 
 engine = create_engine(DATABASE_URL)
 
