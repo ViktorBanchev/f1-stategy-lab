@@ -1,0 +1,126 @@
+.card {
+    background: #14171f;
+    border: 1px solid #262b38;
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.topBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #f3f4f6;
+}
+
+.totalBox {
+    background: #0f1117;
+    border: 1px solid #2f3646;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    text-align: right;
+}
+
+.totalLabel {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+}
+
+.totalValue {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #38bdf8;
+}
+
+.stopsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.stopRow {
+    display: grid;
+    grid-template-columns: 110px 1fr 120px 36px;
+    align-items: center;
+    gap: 0.75rem;
+    background: #1a1e29;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid #2a303f;
+}
+
+.stopLabel {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #e5e7eb;
+}
+
+.slider {
+    width: 100%;
+    accent-color: #e10600;
+    cursor: pointer;
+}
+
+.select {
+    background: #0f1117;
+    color: #f3f4f6;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+}
+
+.iconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid #374151;
+    color: #9ca3af;
+    border-radius: 6px;
+    height: 32px;
+    cursor: pointer;
+}
+
+.iconBtn:hover {
+    color: #ef4444;
+    border-color: #ef4444;
+}
+
+.addBtn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #1f2533;
+    color: #f3f4f6;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.addBtn:hover {
+    background: #283042;
+}
+
+.chartWrapper {
+    width: 100%;
+    height: 280px;
+}

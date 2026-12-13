@@ -1,0 +1,69 @@
+.page {
+  min-height: 100vh;
+  background: #0b0d12;
+  color: #f3f4f6;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  padding: 1.5rem;
+}
+
+.container {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: #14171f;
+  border: 1px solid #262b38;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.accentBar {
+  width: 6px;
+  height: 24px;
+  background: #e10600;
+  border-radius: 3px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.select {
+  background: #0f1117;
+  color: #f3f4f6;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.status {
+  text-align: center;
+  color: #9ca3af;
+  padding: 2rem;
+}
