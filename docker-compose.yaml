@@ -1,2 +1,16 @@
 services:
-  $END$
+  db:
+    image: postgres:16-alpine
+    container_name: f1_strategy_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: f1_user
+      POSTGRES_PASSWORD: f1_password
+      POSTGRES_DB: f1_strategy
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
