@@ -5,9 +5,10 @@ from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import Race, Lap
-from .strategy import calculate_stint_degradation, simulate_strategy
+from .strategy import calculate_stint_degradation, simulate_strategy, optimize_strategy
+from .ingest import ingest_race
 
-app = FastAPI(title="F1 Strategy Lab API", version="1.0.0")
+app = FastAPI(title="F1 Strategy Lab API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -18,10 +19,10 @@ app.add_middleware(
 )
 
 
-# Pydantic схеми (аналог на TypeScript interfaces + Zod валидация)
 class PitStopInput(BaseModel):
     lap: int = Field(..., ge=2, le=70, description="Обиколка на влизане в бокса")
     compound: str = Field(..., description="Нова смес гуми: SOFT, MEDIUM или HARD")
+    tyre_age: int = Field(0, ge=0, le=50, description="Начална възраст на гумата (0 = нова)")
 
 
 class SimulationRequest(BaseModel):
@@ -29,6 +30,15 @@ class SimulationRequest(BaseModel):
         default_factory=lambda: [PitStopInput(lap=24, compound="HARD")],
         description="Списък с планирани питстопове",
     )
+    start_compound: str | None = Field(None, description="Стартова гума (по подразбиране реалната)")
+    start_tyre_age: int = Field(0, ge=0, le=50, description="Начална възраст на стартовата гума")
+
+
+class IngestRequest(BaseModel):
+    year: int = Field(2024, ge=2018, le=2026)
+    event_name: str = Field(..., description="Име на пистата, напр. Silverstone, Spa")
+    fuel_effect: float = Field(0.055, gt=0, le=0.2)
+    pit_loss: float = Field(22.0, gt=10, le=40)
 
 
 @app.get("/api/races")
@@ -46,6 +56,21 @@ def list_races(db: Session = Depends(get_db)):
         }
         for r in races
     ]
+
+
+@app.post("/api/races/ingest")
+def api_ingest_race(payload: IngestRequest):
+    """Зарежда ново състезание от FastF1 в базата данни."""
+    try:
+        ingest_race(
+            year=payload.year,
+            event_name=payload.event_name,
+            fuel_effect=payload.fuel_effect,
+            pit_loss=payload.pit_loss,
+        )
+        return {"status": "ok", "event": f"{payload.year} {payload.event_name}"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.get("/api/races/{race_id}/drivers")
@@ -90,7 +115,7 @@ def run_pit_simulation(
     payload: SimulationRequest,
     db: Session = Depends(get_db),
 ):
-    """Симулира общото състезателно време за 1-stop, 2-stop или 3-stop стратегия."""
+    """Симулира общото състезателно време (v2/v3: употребявани гуми + каскадни модели)."""
     race = db.query(Race).filter(Race.id == race_id).first()
     if not race:
         raise HTTPException(status_code=404, detail="Състезанието не е намерено")
@@ -105,4 +130,30 @@ def run_pit_simulation(
         raise HTTPException(status_code=404, detail="Няма обиколки за този пилот")
 
     stops_data = [s.model_dump() for s in payload.pit_stops]
-    return simulate_strategy(race, laps, pit_stops=stops_data)
+    return simulate_strategy(
+        race=race,
+        driver_laps=laps,
+        pit_stops=stops_data,
+        db=db,
+        start_compound=payload.start_compound,
+        start_tyre_age=payload.start_tyre_age,
+    )
+
+
+@app.get("/api/races/{race_id}/optimize/{driver}")
+def get_optimal_strategies(race_id: int, driver: str, db: Session = Depends(get_db)):
+    """v4 Grid Search: намира Топ 3 най-бързи легални стратегии (с минимум 2 различни смеси)."""
+    race = db.query(Race).filter(Race.id == race_id).first()
+    if not race:
+        raise HTTPException(status_code=404, detail="Състезанието не е намерено")
+
+    laps = (
+        db.query(Lap)
+        .filter(Lap.race_id == race_id, Lap.driver == driver.upper())
+        .order_by(Lap.lap_number)
+        .all()
+    )
+    if not laps:
+        raise HTTPException(status_code=404, detail="Няма обиколки за този пилот")
+
+    return optimize_strategy(race=race, driver_laps=laps, db=db)

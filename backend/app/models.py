@@ -33,5 +33,6 @@ class Lap(Base):
     fuel_corrected_sec = Column(Float, nullable=False)
     track_status = Column(String, nullable=False)
     is_accurate = Column(Boolean, default=True)
+    is_fresh = Column(Boolean, default=True)
 
     race = relationship("Race", back_populates="laps")

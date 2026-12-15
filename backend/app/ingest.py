@@ -1,3 +1,4 @@
+import argparse
 import os
 from pathlib import Path
 import fastf1
@@ -80,6 +81,7 @@ def ingest_race(
                     fuel_corrected_sec=round(float(row.FuelCorrectedSec), 4),
                     track_status=str(row.TrackStatus),
                     is_accurate=bool(getattr(row, "IsAccurate", True)),
+                    is_fresh=bool(getattr(row, "FreshTyre", True)),
                 )
             )
 
@@ -96,4 +98,16 @@ def ingest_race(
         db.close()
 
 if __name__ == "__main__":
-    ingest_race(year=2024, event_name="Monza", fuel_effect=0.05, pit_loss=23.5)
+    parser = argparse.ArgumentParser(description="Ingest F1 race telemetry into PostgreSQL")
+    parser.add_argument("--year", type=int, default=2024, help="Season year (e.g. 2024)")
+    parser.add_argument("--event", type=str, default="Monza", help="Grand Prix name (e.g. Silverstone, Spa)")
+    parser.add_argument("--fuel", type=float, default=0.055, help="Fuel effect in sec/lap")
+    parser.add_argument("--pit", type=float, default=23.5, help="Average pit loss in seconds")
+
+    args = parser.parse_args()
+    ingest_race(
+        year=args.year,
+        event_name=args.event,
+        fuel_effect=args.fuel,
+        pit_loss=args.pit,
+    )

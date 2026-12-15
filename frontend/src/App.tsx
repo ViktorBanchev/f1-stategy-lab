@@ -47,7 +47,7 @@ export function App() {
         <header className={styles.navbar}>
           <div className={styles.brand}>
             <span className={styles.accentBar} />
-            <h1 className={styles.heading}>F1 Strategy Lab</h1>
+            <h1 className={styles.heading}>Strategy Panel</h1>
           </div>
 
           <div className={styles.controls}>
