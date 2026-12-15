@@ -1,4 +1,4 @@
-import type { Race, DriverInfo, DriverAnalysis, PitStopInput, SimulationResult } from "../types/f1";
+import type { Race, DriverInfo, DriverAnalysis, PitStopInput, SimulationResult, OptimizationResult } from "../types/f1";
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
@@ -23,13 +23,27 @@ export async function fetchDriverAnalysis(raceId: number, driver: string): Promi
 export async function runSimulation(
     raceId: number,
     driver: string,
-    pitStops: PitStopInput[]
+    pitStops: PitStopInput[],
+    startCompound?: string
 ): Promise<SimulationResult> {
     const res = await fetch(`${API_BASE}/races/${raceId}/simulate/${driver}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pit_stops: pitStops }),
+        body: JSON.stringify({
+            pit_stops: pitStops,
+            start_compound: startCompound ?? null,
+        }),
     });
-    if (!res.ok) throw new Error("Грешка при симулацията");
+    if (!res.ok) throw new Error("Failed to run simulation");
+    return res.json();
+}
+
+
+export async function fetchOptimalStrategies(
+    raceId: number,
+    driver: string
+): Promise<OptimizationResult> {
+    const res = await fetch(`${API_BASE}/races/${raceId}/optimize/${driver}`);
+    if (!res.ok) throw new Error("Failed to fetch optimal strategies");
     return res.json();
 }

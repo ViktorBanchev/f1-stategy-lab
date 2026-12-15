@@ -1,0 +1,154 @@
+.card {
+    background: #141720;
+    border: 1px solid #242938;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.loading {
+    color: #9ca3af;
+    margin: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #f3f4f6;
+}
+
+.subtitle {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.models {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.modelChip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0f1117;
+    border: 1px solid #262b38;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    color: #e5e7eb;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.deg {
+    color: #9ca3af;
+}
+
+.source {
+    color: #60a5fa;
+    font-size: 0.72rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.strategyCard {
+    background: #0f1117;
+    border: 1px solid #262b38;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rankRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+}
+
+.rank {
+    font-weight: 700;
+    color: #f3f4f6;
+}
+
+.stopsBadge {
+    background: #1f2433;
+    color: #cbd5e1;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.delta {
+    margin-left: auto;
+    font-weight: 600;
+    color: #38bdf8;
+}
+
+.time {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.sequence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.arrow {
+    color: #9ca3af;
+}
+
+.compoundPill {
+    border: 1px solid #4b5563;
+    border-radius: 6px;
+    padding: 2px 7px;
+    color: #f3f4f6;
+    font-weight: 600;
+}
+
+.applyBtn {
+    margin-top: auto;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.applyBtn:hover {
+    background: #2563eb;
+    border-color: #3b82f6;
+}

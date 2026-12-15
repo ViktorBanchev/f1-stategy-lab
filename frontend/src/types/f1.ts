@@ -55,3 +55,30 @@ export interface SimulationResult {
     total_race_time_sec: number;
     laps: SimulatedLap[];
 }
+
+export interface PitStopInput {
+    lap: number;
+    compound: string;
+    tyre_age?: number;
+}
+
+export interface CompoundModel {
+    base: number;
+    deg: number;
+    source: "actual" | "actual_short" | "teammate_delta" | "field_delta" | "theoretical";
+}
+
+export interface OptimalStrategy {
+    stops_count: number;
+    start_compound: string;
+    pit_stops: PitStopInput[];
+    total_time_sec: number;
+    delta_to_best_sec: number;
+}
+
+export interface OptimizationResult {
+    driver: string;
+    models_used: Record<string, CompoundModel>;
+    evaluated_count: number;
+    top_strategies: OptimalStrategy[];
+}

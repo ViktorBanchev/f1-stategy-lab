@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { fetchRaces, fetchDrivers, fetchDriverAnalysis } from "./api/client";
-import type { Race, DriverInfo, DriverAnalysis } from "./types/f1";
+import type { Race, DriverInfo, DriverAnalysis, OptimalStrategy } from "./types/f1";
 import { DegradationChart } from "./components/DegradationChart";
+import { OptimalStrategies } from "./components/OptimalStrategies";
 import { StrategySimulator } from "./components/StrategySimulator";
 import styles from "./App.module.css";
 
@@ -11,6 +12,7 @@ export function App() {
   const [drivers, setDrivers] = useState<DriverInfo[]>([]);
   const [selectedDriver, setSelectedDriver] = useState<string>("LEC");
   const [analysis, setAnalysis] = useState<DriverAnalysis | null>(null);
+  const [appliedStrategy, setAppliedStrategy] = useState<OptimalStrategy | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export function App() {
 
   useEffect(() => {
     if (!selectedRace || !selectedDriver) return;
+    setAppliedStrategy(null);
     fetchDriverAnalysis(selectedRace.id, selectedDriver)
       .then(setAnalysis)
       .catch((err) => setError(err.message));
@@ -89,10 +92,16 @@ export function App() {
               team={analysis.team}
               stints={analysis.stints}
             />
+            <OptimalStrategies
+              raceId={selectedRace.id}
+              driver={analysis.driver}
+              onApplyStrategy={setAppliedStrategy}
+            />
             <StrategySimulator
               raceId={selectedRace.id}
               totalLaps={selectedRace.total_laps}
               driver={analysis.driver}
+              appliedStrategy={appliedStrategy}
             />
           </>
         )}

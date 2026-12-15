@@ -11,13 +11,14 @@ import {
     ReferenceLine,
 } from "recharts";
 import { runSimulation } from "../api/client";
-import type { PitStopInput, SimulationResult } from "../types/f1";
+import type { PitStopInput, SimulationResult, OptimalStrategy } from "../types/f1";
 import styles from "./StrategySimulator.module.css";
 
 interface Props {
     raceId: number;
     totalLaps: number;
     driver: string;
+    appliedStrategy?: OptimalStrategy | null;
 }
 
 function formatRaceTime(totalSec: number): string {
@@ -27,15 +28,37 @@ function formatRaceTime(totalSec: number): string {
     return hours > 0 ? `${hours}h ${minutes}m ${seconds}s` : `${minutes}m ${seconds}s`;
 }
 
-export function StrategySimulator({ raceId, totalLaps, driver }: Props) {
+function formatLapTime(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = (seconds % 60).toFixed(3).padStart(6, "0");
+    return mins > 0 ? `${mins}:${secs}` : `${secs}s`;
+}
+
+export function StrategySimulator({ raceId, totalLaps, driver, appliedStrategy }: Props) {
+    const [startCompound, setStartCompound] = useState<string | undefined>(undefined);
     const [pitStops, setPitStops] = useState<PitStopInput[]>([
         { lap: Math.round(totalLaps * 0.42), compound: "HARD" },
     ]);
     const [result, setResult] = useState<SimulationResult | null>(null);
 
     useEffect(() => {
+        if (!appliedStrategy) {
+            setStartCompound(undefined);
+            return;
+        }
+        setStartCompound(appliedStrategy.start_compound);
+        setPitStops(
+            appliedStrategy.pit_stops.map((s) => ({
+                lap: s.lap,
+                compound: s.compound,
+                tyre_age: s.tyre_age,
+            }))
+        );
+    }, [appliedStrategy]);
+
+    useEffect(() => {
         let active = true;
-        runSimulation(raceId, driver, pitStops)
+        runSimulation(raceId, driver, pitStops, startCompound)
             .then((data) => {
                 if (active) setResult(data);
             })
@@ -43,7 +66,7 @@ export function StrategySimulator({ raceId, totalLaps, driver }: Props) {
         return () => {
             active = false;
         };
-    }, [raceId, driver, pitStops]);
+    }, [raceId, driver, pitStops, startCompound]);
 
     const updateStop = (index: number, patch: Partial<PitStopInput>) => {
         setPitStops((prev) =>
@@ -76,6 +99,20 @@ export function StrategySimulator({ raceId, totalLaps, driver }: Props) {
             </div>
 
             <div className={styles.stopsList}>
+                <div className={styles.stopRow}>
+                    <span className={styles.stopLabel}>Start Tyre</span>
+                    <select
+                        value={startCompound ?? ""}
+                        className={styles.select}
+                        onChange={(e) => setStartCompound(e.target.value || undefined)}
+                    >
+                        <option value="">Actual (Default)</option>
+                        <option value="SOFT">SOFT</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="HARD">HARD</option>
+                    </select>
+                </div>
+
                 {pitStops.map((stop, idx) => (
                     <div key={idx} className={styles.stopRow}>
                         <span className={styles.stopLabel}>
@@ -128,11 +165,15 @@ export function StrategySimulator({ raceId, totalLaps, driver }: Props) {
                             <YAxis
                                 domain={["auto", "auto"]}
                                 stroke="#9ca3af"
-                                tickFormatter={(val: number) => `${val.toFixed(0)}s`}
+                                tickFormatter={(val: number) => {
+                                    const mins = Math.floor(val / 60);
+                                    const secs = (val % 60).toFixed(0).padStart(2, "0");
+                                    return `${mins}:${secs}`;
+                                }}
                             />
                             <Tooltip
                                 contentStyle={{ backgroundColor: "#0f1117", borderColor: "#2f3646", color: "#f3f4f6" }}
-                                formatter={(val: number) => [`${val.toFixed(3)}s`, "Lap Time"]}
+                                formatter={(val: number) => [formatLapTime(val), "Lap Time"]}
                             />
                             {pitStops.map((stop, i) => (
                                 <ReferenceLine
@@ -149,6 +190,7 @@ export function StrategySimulator({ raceId, totalLaps, driver }: Props) {
                                 stroke="#38bdf8"
                                 strokeWidth={2}
                                 dot={false}
+                                isAnimationActive={false}
                             />
                         </LineChart>
                     </ResponsiveContainer>
