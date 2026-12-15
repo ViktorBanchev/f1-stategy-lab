@@ -47,3 +47,23 @@ export async function fetchOptimalStrategies(
     if (!res.ok) throw new Error("Failed to fetch optimal strategies");
     return res.json();
 }
+
+export interface IngestRacePayload {
+    year: number;
+    event_name: string;
+    fuel_effect: number;
+    pit_loss: number;
+}
+
+export async function ingestRace(payload: IngestRacePayload): Promise<{ status: string; event: string }> {
+    const res = await fetch(`${API_BASE}/races/ingest`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Failed to load race from FastF1");
+    }
+    return res.json();
+}

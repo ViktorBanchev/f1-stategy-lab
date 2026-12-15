@@ -5,6 +5,7 @@ import { DegradationChart } from "./components/DegradationChart";
 import { OptimalStrategies } from "./components/OptimalStrategies";
 import { StrategySimulator } from "./components/StrategySimulator";
 import styles from "./App.module.css";
+import { AddRaceModal } from "./components/AddRaceModal";
 
 export function App() {
   const [races, setRaces] = useState<Race[]>([]);
@@ -14,6 +15,7 @@ export function App() {
   const [analysis, setAnalysis] = useState<DriverAnalysis | null>(null);
   const [appliedStrategy, setAppliedStrategy] = useState<OptimalStrategy | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   useEffect(() => {
     fetchRaces()
@@ -40,9 +42,26 @@ export function App() {
     if (!selectedRace || !selectedDriver) return;
     setAppliedStrategy(null);
     fetchDriverAnalysis(selectedRace.id, selectedDriver)
-      .then(setAnalysis)
+      .then((data) => {
+        setAnalysis(data);
+        setError(null);
+      })
       .catch((err) => setError(err.message));
   }, [selectedRace, selectedDriver]);
+
+
+  const handleRaceAdded = (year: number, eventName: string) => {
+    setIsAddModalOpen(false);
+    fetchRaces()
+      .then((data) => {
+        setRaces(data);
+        const added = data.find(
+          (r) => r.year === year && r.event_name.toLowerCase() === eventName.toLowerCase()
+        );
+        if (added) setSelectedRace(added);
+      })
+      .catch((err) => setError(err.message));
+  };
 
   return (
     <div className={styles.page}>
@@ -54,6 +73,15 @@ export function App() {
           </div>
 
           <div className={styles.controls}>
+            <button
+              type="button"
+              className={styles.select}
+              style={{ cursor: "pointer" }}
+              onClick={() => setIsAddModalOpen(true)}
+            >
+              + Load Race
+            </button>
+
             <select
               className={styles.select}
               value={selectedRace?.id ?? ""}
@@ -106,6 +134,14 @@ export function App() {
           </>
         )}
       </div>
+
+      {isAddModalOpen && (
+        <AddRaceModal
+          onClose={() => setIsAddModalOpen(false)}
+          onSuccess={handleRaceAdded}
+        />
+      )}
+
     </div>
   );
 }

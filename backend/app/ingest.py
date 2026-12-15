@@ -56,8 +56,14 @@ def ingest_race(
         db.add(race)
         db.flush()
 
-        laps_df = session.laps.pick_quicklaps().pick_track_status("1").copy()
-
+        laps_df = (
+            session.laps
+            .pick_wo_box()
+            .pick_track_status("1")
+            .pick_quicklaps(1.12)
+            .copy()
+        )
+        
         laps_df = laps_df.dropna(
             subset=["LapTime", "Compound", "TyreLife", "Stint", "Driver", "Team"]
         )

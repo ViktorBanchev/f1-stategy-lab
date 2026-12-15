@@ -50,3 +50,63 @@
     width: 100%;
     height: 320px;
 }
+
+.badge {
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s;
+}
+
+.badge:hover {
+    border-color: #4b5563;
+}
+
+.badgeHidden {
+    opacity: 0.38;
+    text-decoration: line-through;
+}
+
+.dotDashed {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+.tooltip {
+    background: #0f1117;
+    border: 1px solid #2f3646;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    color: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tooltipTitle {
+    font-weight: 600;
+    color: #9ca3af;
+    margin-bottom: 2px;
+}
+
+.tooltipRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tooltipLabel {
+    color: #cbd5e1;
+}
+
+.tooltipValue {
+    color: #f8fafc;
+}
+
+.tooltipTrend {
+    color: #94a3b8;
+    font-size: 0.74rem;
+}
